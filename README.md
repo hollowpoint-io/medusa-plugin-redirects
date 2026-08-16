@@ -2,7 +2,7 @@
 
 URL redirects for [Medusa](https://medusajs.com) v2. Medusa has no redirects primitive — this plugin is the store of truth.
 
-Maintained by [Hollowpoint](https://hollowpoint.io). MIT licensed.
+Authored by Billy Mahmood. Maintained by [Hollowpoint](https://hollowpoint.io). MIT licensed.
 
 ## Install
 

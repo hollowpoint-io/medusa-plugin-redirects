@@ -1,8 +1,8 @@
 {
   "name": "@hollowpoint-io/medusa-plugin-redirects",
   "version": "0.1.0",
-  "description": "URL redirects for Medusa v2 — admin CRUD, bulk import, and a store endpoint for Next.js middleware.",
-  "author": "Hollowpoint <https://hollowpoint.io>",
+  "description": "URL redirects for Medusa v2 \u2014 admin CRUD, bulk import, and a store endpoint for Next.js middleware.",
+  "author": "Billy Mahmood <https://hollowpoint.io>",
   "license": "MIT",
   "homepage": "https://hollowpoint.io",
   "repository": {
