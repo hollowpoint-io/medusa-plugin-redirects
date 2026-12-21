@@ -1,6 +1,11 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { MedusaError } from "@medusajs/framework/utils"
-import { normalizePath } from "../../../lib/paths"
+import { publicRedirectPath } from "../../../lib/merchant-policy"
+import {
+  ALLOWED_REDIRECT_STATUSES,
+  parseRedirectPagination,
+  validateRedirectTarget,
+} from "../../../lib/pagination"
 import { REDIRECTS_MODULE } from "../../../modules/redirects"
 import type RedirectsModuleService from "../../../modules/redirects/service"
 import { upsertRedirectsWorkflow } from "../../../workflows/upsert-redirects"
@@ -10,7 +15,7 @@ function asString(v: unknown): string | undefined {
   return typeof v === "string" ? v : undefined
 }
 
-export { normalizePath }
+export { normalizePath } from "../../../lib/paths"
 
 /**
  * GET /admin/redirects?q=&status=active|inactive&limit=&offset=
@@ -19,10 +24,16 @@ export { normalizePath }
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const service = req.scope.resolve<RedirectsModuleService>(REDIRECTS_MODULE)
 
-  const q = asString(req.query.q)
+  const q = asString(req.query.q)?.trim().slice(0, 256)
   const status = asString(req.query.status)
-  const limit = parseInt(asString(req.query.limit) ?? "20", 10)
-  const offset = parseInt(asString(req.query.offset) ?? "0", 10)
+  const { limit, offset } = parseRedirectPagination(
+    {
+      limit: asString(req.query.limit),
+      offset: asString(req.query.offset),
+    },
+    20,
+    500
+  )
 
   const filters: Record<string, unknown> = {}
   if (status === "active") filters.is_active = true
@@ -64,8 +75,16 @@ export async function POST(req: MedusaRequest<UpsertBody>, res: MedusaResponse) 
     )
   }
 
-  const from_path = normalizePath(body.from_path)
-  const to_path = normalizePath(body.to_path)
+  const statusCode = body.status_code ?? 301
+  if (!ALLOWED_REDIRECT_STATUSES.has(statusCode)) {
+    throw new MedusaError(
+      MedusaError.Types.INVALID_DATA,
+      "Status code must be 301, 302, 307, or 308"
+    )
+  }
+
+  const from_path = publicRedirectPath(body.from_path, true)
+  const to_path = validateRedirectTarget(body.to_path)
 
   if (from_path === to_path) {
     throw new MedusaError(
@@ -74,16 +93,19 @@ export async function POST(req: MedusaRequest<UpsertBody>, res: MedusaResponse) 
     )
   }
 
+  const note =
+    typeof body.note === "string" ? body.note.trim().slice(0, 500) || null : null
+
   await upsertRedirectsWorkflow(req.scope).run({
     input: {
       redirects: [
         {
           from_path,
           to_path,
-          status_code: body.status_code ?? 301,
+          status_code: statusCode,
           is_active: body.is_active ?? true,
           source: "manual",
-          note: body.note ?? null,
+          note,
         },
       ],
     },

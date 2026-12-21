@@ -93,7 +93,7 @@ function RedirectFields({ draft, setDraft }: { draft: Draft; setDraft: (d: Draft
       </Field>
       <Field label="To (path or full URL)">
         <Input
-          placeholder="/collections/vape-juice"
+          placeholder="/collections/summer-sale"
           value={draft.to_path}
           onChange={(e) => setDraft({ ...draft, to_path: e.target.value })}
         />
@@ -109,6 +109,8 @@ function RedirectFields({ draft, setDraft }: { draft: Draft; setDraft: (d: Draft
           <Select.Content>
             <Select.Item value="301">301 — Permanent</Select.Item>
             <Select.Item value="302">302 — Temporary</Select.Item>
+            <Select.Item value="307">307 — Temporary (preserve method)</Select.Item>
+            <Select.Item value="308">308 — Permanent (preserve method)</Select.Item>
           </Select.Content>
         </Select>
       </Field>
@@ -205,7 +207,7 @@ const RedirectsPage = () => {
       for (let i = 0; i < rows.length; i += 500) {
         const chunk = rows.slice(i, i + 500)
         const r = await sdk.client.fetch<{ created: number; updated: number }>(
-          "/admin/import/redirects",
+          "/admin/redirects/bulk",
           { method: "POST", body: { redirects: chunk, source: "import" } }
         )
         created += r.created ?? 0
@@ -241,8 +243,8 @@ const RedirectsPage = () => {
         <div>
           <Heading level="h1">URL Redirects</Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            Send old Shopify URLs to their new pages so existing links and
-            Google results keep working after cutover.
+            Manage permanent and temporary storefront redirects, detect chains
+            and loops, and preserve SEO equity across migrations.
           </Text>
         </div>
         <div className="flex gap-2">
@@ -443,14 +445,13 @@ const RedirectsPage = () => {
               <Heading level="h2">Import redirects (CSV)</Heading>
               <Text size="small" className="text-ui-fg-subtle">
                 One redirect per line: <code>from_path,to_path[,status]</code>. A
-                header row is skipped. Existing rows update by from-path. For the
-                full 9,461-row Shopify set, use the import runner (chains already
-                collapsed) instead.
+                header row is skipped. Existing rows update idempotently by
+                from-path.
               </Text>
               <Textarea
                 className="font-mono"
                 rows={14}
-                placeholder={"/collections/clearance,/collections/vape-juice,301\n/old-page,/new-page"}
+                placeholder={"/collections/clearance,/collections/summer-sale,301\n/old-page,/new-page"}
                 value={csv}
                 onChange={(e) => setCsv(e.target.value)}
               />

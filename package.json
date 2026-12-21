@@ -1,6 +1,6 @@
 {
-  "name": "@hollowpoint-io/medusa-plugin-redirects",
-  "version": "0.1.0",
+  "name": "@hollowpoint/medusa-plugin-redirects",
+  "version": "0.2.0",
   "description": "URL redirects for Medusa v2 \u2014 admin CRUD, bulk import, and a store endpoint for Next.js middleware.",
   "author": "Billy Mahmood <https://hollowpoint.io>",
   "license": "MIT",
@@ -12,8 +12,14 @@
   "bugs": {
     "url": "https://github.com/hollowpoint-io/medusa-plugin-redirects/issues"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
-    ".medusa/server"
+    ".medusa/server",
+    "!.medusa/server/**/__tests__",
+    "!.medusa/server/**/*.spec.*",
+    "!.medusa/server/**/*.test.*"
   ],
   "exports": {
     "./package.json": "./package.json",
@@ -33,14 +39,17 @@
     "plugin",
     "medusa-plugin-other",
     "medusa-plugin",
+    "medusa-plugin-integration",
     "medusa-v2",
-    "redirects"
+    "redirects",
+    "seo"
   ],
   "scripts": {
     "build": "medusa plugin:build",
     "dev": "medusa plugin:develop",
     "lint": "medusa lint",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "leak-scan": "bash scripts/leak-scan.sh",
     "prepublishOnly": "medusa plugin:build"
   },
   "devDependencies": {
@@ -72,12 +81,10 @@
   },
   "peerDependencies": {
     "@medusajs/admin-sdk": ">=2.17.0 <3",
-    "@medusajs/cli": ">=2.17.0 <3",
     "@medusajs/framework": ">=2.17.0 <3",
     "@medusajs/icons": ">=2.17.0 <3",
     "@medusajs/js-sdk": ">=2.17.0 <3",
     "@medusajs/medusa": ">=2.17.0 <3",
-    "@medusajs/test-utils": ">=2.17.0 <3",
     "@medusajs/ui": ">=4.0.0",
     "@tanstack/react-query": ">=5.0.0"
   },
