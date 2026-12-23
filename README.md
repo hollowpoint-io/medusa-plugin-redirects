@@ -36,6 +36,27 @@ npx medusa db:migrate
 
 Built and tested against Medusa `>=2.17 <3`.
 
+### Medusa Admin Vite Dedupe (npm 10+)
+
+If your Medusa host uses npm 10+ and Admin plugin pages throw `No QueryClient set`, add `resolve.dedupe` under `admin.vite` in `medusa-config.ts` so Vite shares `@medusajs/dashboard`'s single React Query context:
+
+```ts
+admin: {
+  vite: () => ({
+    resolve: {
+      dedupe: [
+        "react",
+        "react-dom",
+        "react-router",
+        "react-router-dom",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+      ],
+    },
+  }),
+},
+```
+
 ## What you get
 
 - **Admin page (`URL Redirects`)** — search, add, edit, disable, delete, bulk CSV import, and chain/loop health stats
